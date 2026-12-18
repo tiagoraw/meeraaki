@@ -1,0 +1,13 @@
+{
+  "name": "Meeraaki",
+  "short_name": "Meeraaki",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#12343B",
+  "theme_color": "#12343B",
+  "icons": [
+    {"src": "assets/img/marca/favicon.png", "sizes": "64x64", "type": "image/png"},
+    {"src": "assets/img/marca/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"}
+  ]
+}
