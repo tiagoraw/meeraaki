@@ -1026,6 +1026,7 @@
       const r = document.documentElement.style,
         f = rgb(cur.fg);
       r.setProperty("--bg", "rgb(" + rgb(bg) + ")");
+      r.backgroundColor = document.body.style.backgroundColor = "rgb(" + rgb(bg) + ")";
       r.setProperty("--fg", "rgb(" + f + ")");
       r.setProperty("--mute", "rgba(" + f + ",.62)");
       r.setProperty("--line", "rgba(" + f + ",.2)");
@@ -1440,9 +1441,9 @@
   layout();
 
   /* desfoque da Dynamic Island */
-  {
+  for (const k of ["t", "b"]) {
     const e = document.createElement("div");
-    e.className = "edge";
+    e.className = "edge edge-" + k;
     e.setAttribute("aria-hidden", "true");
     document.body.appendChild(e);
   }

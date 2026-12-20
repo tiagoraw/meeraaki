@@ -316,20 +316,25 @@ section.cine::after {
 .edge {
   display: none;
 }
+/* No iPhone, o Safari pinta as barras de cima e de baixo com a cor de faixas fixas encostadas nas bordas: estas faixas
+   têm sempre a cor atual do fundo do site (mudam junto com a rolagem), então as barras ficam da mesma cor da página */
 @media (hover: none) {
   .edge {
     display: block;
     position: fixed;
     left: 0;
     right: 0;
-    top: 0;
-    height: env(safe-area-inset-top, 0px);
     z-index: 3;
     pointer-events: none;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent);
-    mask-image: linear-gradient(to bottom, #000 75%, transparent);
+    background-color: var(--bg);
+  }
+  .edge-t {
+    top: 0;
+    height: env(safe-area-inset-top, 0px);
+  }
+  .edge-b {
+    bottom: 0;
+    height: env(safe-area-inset-bottom, 0px);
   }
 }
 
