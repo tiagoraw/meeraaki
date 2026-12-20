@@ -499,7 +499,7 @@
   function resize(full = true) {
     const nw = document.documentElement.clientWidth || innerWidth,
       nh = innerHeight;
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, SAF ? 1.5 : 2);
     W = nw;
     H = nh;
     cv.width = Math.round(W * dpr);
@@ -959,11 +959,13 @@
     return o;
   }
   const rgb = (a) => a.map(Math.round).join(",");
+  const SAF = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
   let lastVars = "",
+    lastVT = 0,
+    lastTC = 0,
     last = performance.now();
   let t0 = last,
     t0set = 0;
-  const SAF = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
   const QUIET = matchMedia("(hover: none)").matches || SAF;
   let qClr = 0;
   function frame(now) {
@@ -1017,8 +1019,10 @@
           ? mix(FGL, FGD, ss(clamp((dp - 0.4) / 0.22, 0, 1)))
           : mix(cur.fg, lum > 0.5 ? FGD : FGL, reduce ? 1 : 1 - Math.exp(-dt * 14));
     const vars = rgb(bg) + "|" + rgb(cur.fg);
-    if (vars !== lastVars) {
+    const nowV = performance.now();
+    if (vars !== lastVars && (!SAF || nowV - lastVT > 70 || dp < 1)) {
       lastVars = vars;
+      lastVT = nowV;
       const r = document.documentElement.style,
         f = rgb(cur.fg);
       r.setProperty("--bg", "rgb(" + rgb(bg) + ")");
@@ -1030,7 +1034,10 @@
       const fl = (0.2126 * cur.fg[0] + 0.7152 * cur.fg[1] + 0.0722 * cur.fg[2]) / 255;
       const lk = clamp((0.95 - fl) / 0.77, 0, 1);
       r.setProperty("--lk", lk.toFixed(3));
-      document.querySelector("meta[name=theme-color]").content = "rgb(" + rgb(bg) + ")";
+      if (!SAF || nowV - lastTC > 300) {
+        lastTC = nowV;
+        document.querySelector("meta[name=theme-color]").content = "rgb(" + rgb(bg) + ")";
+      }
       r.setProperty("--soul", "rgb(" + rgb(mix([246, 190, 122], [181, 68, 43], lk)) + ")");
     }
     const ipN = reduce ? 1 : clamp((tm - 150) / 1100, 0, 1),
@@ -1073,7 +1080,8 @@
     }
     const tint = rgb(mix(mix(cur.tint, ORANGE, cur.warm * 0.6), BLUE, cur.cool * 0.9));
     if (V === 3 && dp < 1) {
-      const gr = ctx.createRadialGradient(cx, hy, 0, cx, hy, Math.max(W, H) * 0.75),
+      const gy = V === 3 ? clipY : hy,
+        gr = ctx.createRadialGradient(cx, gy, 0, cx, gy, Math.max(W, H) * 0.75),
         ga = 0.62 * rise * (1 - ss(dp));
       gr.addColorStop(0, "rgba(246,190,122," + ga + ")");
       gr.addColorStop(0.35, "rgba(233,118,74," + ga * 0.35 + ")");
@@ -1094,7 +1102,8 @@
     ctx.rect(0, 0, W, V === 3 ? clipY : hyR);
     ctx.clip();
     /* halo do sol */
-    const hg = ctx.createRadialGradient(cx, hy, 0, cx, hy, Re * 1.45),
+    const hy2 = V === 3 ? clipY : hy,
+      hg = ctx.createRadialGradient(cx, hy2, 0, cx, hy2, Re * 1.45),
       ha =
         (0.22 * rise * (1 - 0.6 * cur.tone) + (V === 3 ? 0.55 * rise * (1 - dp) : 0)) *
         Math.max(0.3, cur.alpha) *
@@ -1102,7 +1111,7 @@
     hg.addColorStop(0, "rgba(" + tint + "," + ha + ")");
     hg.addColorStop(1, "rgba(" + tint + ",0)");
     ctx.fillStyle = hg;
-    ctx.fillRect(0, 0, W, hy);
+    ctx.fillRect(0, 0, W, Math.max(hy, hy2));
     /* disco granulado */
     const aL = (1 - cur.tone) * cur.alpha,
       draw = (img, al) => {
