@@ -340,6 +340,7 @@ body {
 }
 .fx-sky {
   z-index: 0;
+  background-color: var(--bg);
 }
 .fx-grain {
   z-index: 4;

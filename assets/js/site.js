@@ -1476,6 +1476,38 @@
       if (gm) gm.style.transform = t;
       if (nv) nv.style.transform = t;
     };
+    /* no topo da página o Safari pinta a área do relógio com a cor de fundo da página: usa a cor real do topo do céu */
+    let topMode = false;
+    setInterval(() => {
+      const R = document.documentElement,
+        B = document.body;
+      if (scrollY < innerHeight * 0.5) {
+        try {
+          const m = (getComputedStyle(R).getPropertyValue("--bg").match(/\d+/g) || [18, 52, 59]).map(Number),
+            c = sk.getContext("2d"),
+            w = sk.width,
+            d = c.getImageData(0, 1, w, 1).data;
+          let r = 0,
+            g = 0,
+            b = 0,
+            n = 0;
+          for (let i = 0; i < d.length; i += 16) {
+            const a = d[i + 3] / 255;
+            r += d[i] * a + m[0] * (1 - a);
+            g += d[i + 1] * a + m[1] * (1 - a);
+            b += d[i + 2] * a + m[2] * (1 - a);
+            n++;
+          }
+          const col = "rgb(" + Math.round(r / n) + "," + Math.round(g / n) + "," + Math.round(b / n) + ")";
+          R.style.backgroundColor = B.style.backgroundColor = col;
+          topMode = true;
+        } catch (e) {}
+      } else if (topMode) {
+        topMode = false;
+        const v = getComputedStyle(R).getPropertyValue("--bg").trim();
+        if (v) R.style.backgroundColor = B.style.backgroundColor = v;
+      }
+    }, 200);
     const flp = () => {
       fmv();
       requestAnimationFrame(flp);
