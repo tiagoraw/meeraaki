@@ -311,31 +311,35 @@ section.cine::after {
 .nav::before {
   display: none;
 }
-
-/* Dynamic Island: só um desfoque, sem cor, dentro da área da ilha; fica abaixo do granulado */
-.edge {
-  display: none;
+/* iPhone (Safari 26): nada com position:fixed na tela. Se houver, o Safari pinta faixas sólidas em cima e embaixo.
+   O céu do sol, o granulado e o menu acompanham a rolagem por transform, então o site passa por baixo do Dynamic Island. */
+#sun {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  pointer-events: none;
+  will-change: transform;
 }
-/* No iPhone, o Safari pinta as barras de cima e de baixo com a cor de faixas fixas encostadas nas bordas: estas faixas
-   têm sempre a cor atual do fundo do site (mudam junto com a rolagem), então as barras ficam da mesma cor da página */
-@media (hover: none) {
-  .edge {
-    display: block;
-    position: fixed;
-    left: 0;
-    right: 0;
-    z-index: 3;
-    pointer-events: none;
-    background-color: var(--bg);
-  }
-  .edge-t {
-    top: 0;
-    height: env(safe-area-inset-top, 0px);
-  }
-  .edge-b {
-    bottom: 0;
-    height: env(safe-area-inset-bottom, 0px);
-  }
+.grain-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+.grain-box > .grain {
+  position: absolute !important;
+}
+.nav {
+  position: absolute !important;
+  top: env(safe-area-inset-top, 0px) !important;
+  padding-top: max(0px, calc(16px - env(safe-area-inset-top, 0px))) !important;
+  will-change: transform;
 }
 
 /* granulado sempre por cima, também no Safari */

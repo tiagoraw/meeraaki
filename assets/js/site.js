@@ -1441,11 +1441,38 @@
   layout();
 
   /* desfoque da Dynamic Island */
-  for (const k of ["t", "b"]) {
-    const e = document.createElement("div");
-    e.className = "edge edge-" + k;
-    e.setAttribute("aria-hidden", "true");
-    document.body.appendChild(e);
+  {
+    /* céu, granulado e menu acompanham a rolagem sem position:fixed (ver CSS) */
+    const sk = document.getElementById("sun"),
+      gr = document.querySelector(".grain"),
+      nv = document.querySelector(".nav");
+    let gb = null;
+    if (gr) {
+      gb = document.createElement("div");
+      gb.className = "grain-box";
+      gb.setAttribute("aria-hidden", "true");
+      gr.parentNode.insertBefore(gb, gr);
+      gb.appendChild(gr);
+    }
+    const fsz = () => {
+      const h = innerHeight + "px";
+      sk.style.height = h;
+      if (gb) gb.style.height = h;
+    };
+    const fmv = () => {
+      const t = "translate3d(0," + scrollY + "px,0)";
+      sk.style.transform = t;
+      if (gb) gb.style.transform = t;
+      if (nv) nv.style.transform = t;
+    };
+    const flp = () => {
+      fmv();
+      requestAnimationFrame(flp);
+    };
+    fsz();
+    addEventListener("resize", fsz);
+    addEventListener("scroll", fmv, { passive: true });
+    flp();
   }
 
   const mk = arts.map(() => "");
