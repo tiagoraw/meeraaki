@@ -1519,14 +1519,27 @@
         if (v) R.style.backgroundColor = B.style.backgroundColor = v;
       }
     }, 200);
-    const flp = () => {
-      fmv();
-      requestAnimationFrame(flp);
-    };
+    const SDA = !!(window.CSS && CSS.supports("animation-timeline: scroll()"));
+    const fmax = () =>
+      document.documentElement.style.setProperty(
+        "--fxmax",
+        Math.max(0, document.documentElement.scrollHeight - innerHeight) + "px",
+      );
     fsz();
-    addEventListener("resize", fsz);
-    addEventListener("scroll", fmv, { passive: true });
-    flp();
+    fmax();
+    addEventListener("resize", () => {
+      fsz();
+      fmax();
+    });
+    setInterval(fmax, 500);
+    if (!SDA) {
+      const flp = () => {
+        fmv();
+        requestAnimationFrame(flp);
+      };
+      addEventListener("scroll", fmv, { passive: true });
+      flp();
+    }
   }
 
   const mk = arts.map(() => "");

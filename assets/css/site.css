@@ -357,6 +357,23 @@ body {
   left: 0;
   width: 100%;
 }
+/* Safari 26 / Chrome: o próprio navegador move céu, granulado e menu junto com a rolagem (sem tremer) */
+@keyframes fxscroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, var(--fxmax, 0px), 0);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .fx-nav > .nav,
+  #sun,
+  .fx-mv {
+    animation: fxscroll 1s linear both;
+    animation-timeline: scroll(root);
+  }
+}
 .fx-mv > .grain {
   position: absolute !important;
 }
