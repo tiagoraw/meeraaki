@@ -1446,23 +1446,34 @@
     const sk = document.getElementById("sun"),
       gr = document.querySelector(".grain"),
       nv = document.querySelector(".nav");
-    let gb = null;
+    const wrap = (el, c) => {
+      if (!el) return null;
+      const w = document.createElement("div");
+      w.className = "fx-clip " + c;
+      if (c !== "fx-nav") w.setAttribute("aria-hidden", "true");
+      el.parentNode.insertBefore(w, el);
+      w.appendChild(el);
+      return w;
+    };
+    wrap(sk, "fx-sky");
+    let gm = null;
     if (gr) {
-      gb = document.createElement("div");
-      gb.className = "grain-box";
-      gb.setAttribute("aria-hidden", "true");
-      gr.parentNode.insertBefore(gb, gr);
-      gb.appendChild(gr);
+      gm = document.createElement("div");
+      gm.className = "fx-mv";
+      gr.parentNode.insertBefore(gm, gr);
+      gm.appendChild(gr);
+      wrap(gm, "fx-grain");
     }
+    wrap(nv, "fx-nav");
     const fsz = () => {
       const h = innerHeight + "px";
       sk.style.height = h;
-      if (gb) gb.style.height = h;
+      if (gm) gm.style.height = h;
     };
     const fmv = () => {
       const t = "translate3d(0," + scrollY + "px,0)";
       sk.style.transform = t;
-      if (gb) gb.style.transform = t;
+      if (gm) gm.style.transform = t;
       if (nv) nv.style.transform = t;
     };
     const flp = () => {

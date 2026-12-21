@@ -323,16 +323,40 @@ section.cine::after {
   pointer-events: none;
   will-change: transform;
 }
-.grain-box {
+body {
+  position: relative;
+}
+/* cada camada que acompanha a rolagem fica dentro de uma caixa do tamanho da página, que corta o excesso:
+   sem isso o deslocamento aumentava a altura da página e ela continuava rolando depois do rodapé */
+.fx-clip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+}
+.fx-sky {
+  z-index: 0;
+}
+.fx-grain {
+  z-index: 4;
+}
+.fx-nav {
+  z-index: 5;
+}
+.fx-nav > .nav {
+  pointer-events: auto;
+}
+.fx-mv {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  overflow: hidden;
-  z-index: 4;
-  pointer-events: none;
 }
-.grain-box > .grain {
+.fx-mv > .grain {
   position: absolute !important;
 }
 .nav {
