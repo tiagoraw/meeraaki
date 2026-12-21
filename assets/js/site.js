@@ -1393,7 +1393,7 @@
     NH = 84;
   const navH = () => {
     const n = $(".nav");
-    return n ? n.getBoundingClientRect().height : 84;
+    return n ? n.offsetTop + n.offsetHeight : 84;
   };
   function layout() {
     works.style.setProperty(
