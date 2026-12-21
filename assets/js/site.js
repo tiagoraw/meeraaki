@@ -1082,10 +1082,18 @@
     const tint = rgb(mix(mix(cur.tint, ORANGE, cur.warm * 0.6), BLUE, cur.cool * 0.9));
     if (V === 3 && dp < 1) {
       const gy = V === 3 ? clipY : hy,
-        gr = ctx.createRadialGradient(cx, gy, 0, cx, gy, Math.max(W, H) * 0.75),
-        ga = 0.62 * rise * (1 - ss(dp));
+        gr = ctx.createRadialGradient(
+          cx,
+          gy,
+          0,
+          cx,
+          gy,
+          Math.min(Math.max(W, H) * 0.75, Math.max(gy, 80) * 1.25),
+        ),
+        ga = 0.34 * rise * (1 - ss(dp));
       gr.addColorStop(0, "rgba(246,190,122," + ga + ")");
-      gr.addColorStop(0.35, "rgba(233,118,74," + ga * 0.35 + ")");
+      gr.addColorStop(0.3, "rgba(233,118,74," + ga * 0.25 + ")");
+      gr.addColorStop(0.7, "rgba(18,52,59,0)");
       gr.addColorStop(1, "rgba(18,52,59,0)");
       ctx.fillStyle = gr;
       ctx.fillRect(0, 0, W, H);
@@ -1104,12 +1112,15 @@
     ctx.clip();
     /* halo do sol */
     const hy2 = V === 3 ? clipY : hy,
-      hg = ctx.createRadialGradient(cx, hy2, 0, cx, hy2, Re * 1.45),
+      hg = ctx.createRadialGradient(cx, hy2, 0, cx, hy2, Math.min(Re * 2, Math.max(hy2, 80) * 1.15)),
       ha =
         (0.22 * rise * (1 - 0.6 * cur.tone) + (V === 3 ? 0.55 * rise * (1 - dp) : 0)) *
         Math.max(0.3, cur.alpha) *
         hk;
-    hg.addColorStop(0, "rgba(" + tint + "," + ha + ")");
+    const hz = ha * 0.6;
+    hg.addColorStop(0, "rgba(" + tint + "," + hz + ")");
+    hg.addColorStop(0.35, "rgba(" + tint + "," + hz * 0.55 + ")");
+    hg.addColorStop(0.7, "rgba(" + tint + "," + hz * 0.15 + ")");
     hg.addColorStop(1, "rgba(" + tint + ",0)");
     ctx.fillStyle = hg;
     ctx.fillRect(0, 0, W, Math.max(hy, hy2));
