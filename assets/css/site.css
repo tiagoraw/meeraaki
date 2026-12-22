@@ -441,6 +441,15 @@ button {
 .hero h1 .ln {
   display: block;
 }
+/* iPhones mais estreitos: a letra diminui só o necessário para a frase caber em duas linhas */
+@media (max-width: 427px) {
+  .hero h1 {
+    font-size: min(30px, calc((100vw - 2 * var(--gut)) / 13));
+  }
+  .hero .lead {
+    text-wrap: balance; /* evita uma palavra sozinha na última linha */
+  }
+}
 .lead {
   max-width: 64ch;
   margin: 0;
