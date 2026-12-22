@@ -363,15 +363,37 @@ body {
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(0, var(--fxmax, 0px), 0);
+    transform: translate3d(0, 100000px, 0);
   }
 }
+/* faixa fixa de 0 a 100000px de rolagem, deslocamento igual: a posição segue a rolagem 1:1, mesmo quando a barra do Safari encolhe */
 @supports (animation-timeline: scroll()) {
   .fx-nav > .nav,
   #sun,
   .fx-mv {
     animation: fxscroll 1s linear both;
     animation-timeline: scroll(root);
+    animation-range: 0px 100000px;
+  }
+}
+/* a pausa de cada seção no topo também vira animação de rolagem: sem position:sticky, o Safari não pinta faixas pretas */
+@keyframes fxhold {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, var(--hd, 0px), 0);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  html #work .works .hw > .pj,
+  html #work .works .hw > .cine,
+  html #work .works .hw > #about {
+    position: relative !important;
+    top: auto !important;
+    animation: fxhold 1s linear both;
+    animation-timeline: scroll(root);
+    animation-range: var(--hs, 0px) var(--he, 1px);
   }
 }
 .fx-mv > .grain {

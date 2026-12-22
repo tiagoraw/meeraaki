@@ -1525,13 +1525,33 @@
         "--fxmax",
         Math.max(0, document.documentElement.scrollHeight - innerHeight) + "px",
       );
+    const fhold = () => {
+      if (!SDA) return;
+      const n = document.querySelector(".nav"),
+        nh = n ? n.offsetTop + n.offsetHeight : 84;
+      document.querySelectorAll("#work .works .hw").forEach((r) => {
+        const c = r.firstElementChild;
+        if (!c) return;
+        const top = r.getBoundingClientRect().top + scrollY,
+          d = Math.max(0, r.offsetHeight - c.offsetHeight),
+          s = Math.max(0, top - nh);
+        c.style.setProperty("--hs", s + "px");
+        c.style.setProperty("--he", s + Math.max(d, 1) + "px");
+        c.style.setProperty("--hd", d + "px");
+      });
+    };
     fsz();
     fmax();
+    fhold();
     addEventListener("resize", () => {
       fsz();
       fmax();
+      fhold();
     });
-    setInterval(fmax, 500);
+    setInterval(() => {
+      fmax();
+      fhold();
+    }, 500);
     if (!SDA) {
       const flp = () => {
         fmv();
