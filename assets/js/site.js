@@ -8,13 +8,12 @@
      3. Troca de idioma     10. O sol: cores ao longo da página
      4. Relógio e grão      11. O sol: quadro a quadro
      5. Links e entradas    12. Pitch deck do (Re) Connected
-     6. Showreel            13. Seções: trilhos e parada no topo
+     6. Showreel            13. Seções: sumiço ao passar pelo menu
      7. Mostrar tudo        14. Camadas que acompanham a rolagem
 
    Onde mexer
      · Textos do site .......... parte 2 (sempre nos dois idiomas)
      · Cores do fundo .......... parte 10 (lista JOURNEY)
-     · Tempo parado no topo .... parte 13 (HOLD)
      · Força do granulado ...... site.css, parte 4 (.grain)
 
    Ao mudar este arquivo, troque também o número depois de "?v=" na linha dele
@@ -300,6 +299,22 @@
     $$(".pj").forEach((p) => io.observe(p));
   }
 
+  /* fotos e vídeos entram de lado, presos à rolagem (movimento no site.css, parte 8).
+     Peça sozinha na fileira abre como cortina; várias juntas cruzam a tela. O lado
+     alterna a cada fileira. */
+  [...$$(".pj-v"), $(".cine-in")].forEach((block, b) =>
+    $$(".wf, .jr", block).forEach((row, k) => {
+      const alone = !row.matches(".jr") || row.children.length === 1,
+        right = (b + k) % 2 === 1,
+        items = row.matches(".jr") ? [...row.children] : [row];
+      items.forEach((item, i) => {
+        item.classList.add(alone ? "abre" : "cruza");
+        item.classList.toggle("da-direita", right);
+        item.style.setProperty("--i", right ? i : items.length - 1 - i); // ordem de chegada
+      });
+    }),
+  );
+
   /* "como a gente trabalha": os pontos acendem quando a lista aparece */
   (() => {
     const flow = $(".flow");
@@ -411,18 +426,19 @@
     );
     $$(".pj video").forEach((v) => io.observe(v));
 
-    /* a capa também vai no fundo da moldura, uma tela e meia antes de aparecer:
-       sem isso, o Safari mostra um bloco vazio até o vídeo começar */
-    const covers = new IntersectionObserver(
+    /* duas telas e meia antes de a fileira aparecer: carrega as fotos e põe a capa dos
+       vídeos no fundo da moldura (sem isso, o Safari mostra um bloco vazio) */
+    const ahead = new IntersectionObserver(
       (es) =>
-        es.forEach(({ target: v, isIntersecting }) => {
+        es.forEach(({ target: row, isIntersecting }) => {
           if (!isIntersecting) return;
-          v.parentNode.style.backgroundImage = 'url("' + v.poster + '")';
-          covers.unobserve(v);
+          ahead.unobserve(row);
+          $$("img[loading]", row).forEach((i) => (i.loading = "eager"));
+          $$("video", row).forEach((v) => (v.parentNode.style.backgroundImage = 'url("' + v.poster + '")'));
         }),
-      { rootMargin: "150% 0px" },
+      { rootMargin: "250% 0px" },
     );
-    $$(".pj video").forEach((v) => covers.observe(v));
+    $$(".pj-v :is(.wf, .jr)").forEach((row) => ahead.observe(row));
   }
 
   /* ==========================================================================
@@ -746,13 +762,7 @@
       cinema = box($("#cinema")),
       about = box($("#about")),
       contact = box($("#contact"));
-    /* posição dos cinco trilhos (parte 13), na ordem em que aparecem */
-    const p = $$("#work .pj").map(box),
-      brands = p[0],
-      ads = p[1],
-      events = p[2],
-      film = p[3] || cinema,
-      us = p[4] || about;
+    const [brands, ads, events] = $$("#work .pj").map(box);
 
     /* JOURNEY: a cor do fundo muda aos poucos de uma linha para a outra.
        Duas linhas seguidas com a mesma cor seguram a cor naquele trecho. */
@@ -765,11 +775,11 @@
       [Math.max(ads.t + 1, events.t - H * 0.4), [233, 118, 74]],
       [events.t, [246, 190, 122]], // pequi: troca para eventos
       [events.t + H * 0.9, [214, 232, 200]], // capim: Conteúdo Audiovisual e Eventos
-      [Math.max(events.t + H * 0.9 + 1, film.t - H * 0.4), [110, 154, 114]], // erva-mate
-      [film.t, [87, 127, 94]], // verde mata: Cinema
-      [Math.max(film.t + 1, cinema.c), [87, 127, 94]],
-      [Math.max(film.c + 1, us.t - H * 0.4), [87, 127, 94]],
-      [us.t, [31, 61, 44]], // copaíba: Sobre
+      [Math.max(events.t + H * 0.9 + 1, cinema.t - H * 0.4), [110, 154, 114]], // erva-mate
+      [cinema.t, [87, 127, 94]], // verde mata: Cinema
+      [Math.max(cinema.t + 1, cinema.c), [87, 127, 94]],
+      [Math.max(cinema.c + 1, about.t - H * 0.4), [87, 127, 94]],
+      [about.t, [31, 61, 44]], // copaíba: Sobre
       [contact.t, [18, 52, 59]], // igarapé: Contato
       [Math.max(contact.c, docH - H * 0.5), [18, 52, 59]],
     ];
@@ -1110,68 +1120,28 @@
   })();
 
   /* ==========================================================================
-     13. SEÇÕES: TRILHOS E PARADA NO TOPO
-     Cada seção chega ao topo, fica parada um tempo e some aos poucos enquanto a
-     próxima sobe. Aqui se montam os trilhos (.hw) e o sumiço; a parada em si é
-     uma animação do CSS (hold-section), com os valores gravados na parte 14.
+     13. SEÇÕES: SUMIÇO AO PASSAR PELO MENU
+     O conteúdo de cada seção vai se apagando quando chega à altura do menu.
      ========================================================================== */
-  const HOLD = () => Math.min(viewportH() * 0.5, 480); // tempo parado, em pixels de rolagem
-
   const nav = $(".nav"),
     navBottom = () => nav.offsetTop + nav.offsetHeight,
-    works = $(".works"),
-    workSec = $("#work");
-
-  /* Cinema e Sobre entram na mesma lista dos projetos */
-  const cards = [...$$(":scope > .pj", works), $("#cinema"), $("#about")];
-  const rails = cards.map((card) => {
-    const rail = document.createElement("div");
-    rail.className = "hw";
-    works.append(rail);
-    rail.append(card);
-    return rail;
-  });
-
-  /* marcadores invisíveis, um por trilho: a parte 10 usa a posição deles para as
-     cores, porque a seção em si se desloca durante a parada */
-  const markers = document.createElement("div");
-  markers.style.cssText = "position:absolute;left:0;top:0;width:1px;pointer-events:none;visibility:hidden";
-  const marks = cards.map(() => {
-    const m = document.createElement("div");
-    m.className = "pj";
-    m.style.cssText = "position:absolute;left:0;width:1px;padding:0;display:block";
-    markers.append(m);
-    return m;
-  });
-  workSec.style.position = "relative";
-  works.before(markers);
+    cards = [...$$("#work .pj"), $("#cinema"), $("#about")];
 
   /* medidas guardadas: a cada quadro só se fazem contas com a rolagem */
   const BLOCKS =
     ":scope .pj-t>*,:scope .pj-v>*,:scope .more>*,:scope .cn-h>*,:scope .cine-in>*,:scope .sec-head,:scope .about-t,:scope .about-s,:scope .flow-k,:scope .flow-l>li";
   const ownOpacity = new WeakMap(); // transparência que cada texto já tem no CSS
-  const size = cards.map(() => ({ top: 0, rail: 0, card: 0, blocks: [], mask: "" }));
-  let workTop = 0,
-    workH = 0,
-    navH = 84;
+  const size = cards.map(() => ({ top: 0, height: 0, blocks: [], mask: "" }));
+  let navH = 84;
 
   function layout() {
-    works.style.setProperty("--hold", Math.round(HOLD()) + "px");
     navH = navBottom();
-    works.style.setProperty("--nh", Math.round(navH) + "px");
-    let top = works.getBoundingClientRect().top + scrollY,
-      offset = works.offsetTop;
     cards.forEach((card, i) => {
-      const s = size[i];
-      s.top = top;
-      s.rail = rails[i].offsetHeight;
-      s.card = card.offsetHeight;
-      marks[i].style.top = offset + "px";
-      marks[i].style.height = s.rail + "px";
-      top += s.rail;
-      offset += s.rail;
+      const s = size[i],
+        cardTop = card.getBoundingClientRect().top;
+      s.top = cardTop + scrollY;
+      s.height = card.offsetHeight;
       if (!SAFARI) return;
-      const cardTop = card.getBoundingClientRect().top;
       s.blocks = $$(BLOCKS, card)
         .filter((e) => e.getBoundingClientRect().height > 0)
         .map((e) => {
@@ -1186,8 +1156,6 @@
           };
         });
     });
-    workTop = workSec.getBoundingClientRect().top + scrollY;
-    workH = workSec.offsetHeight;
   }
   addEventListener("resize", (e) => e.isTrusted && requestAnimationFrame(layout));
   addEventListener("load", () => requestAnimationFrame(layout));
@@ -1212,15 +1180,16 @@
       y = scrollY;
     lastFade = now;
 
-    const inWork = workTop - y < h * 0.6 && workTop + workH - y > h * 0.4 ? 1 : 0;
-    cursorDim += (inWork - cursorDim) * (1 - Math.exp(-dt * 5));
+    const start = size[0].top - y,
+      end = size[size.length - 1].top + size[size.length - 1].height - y,
+      inside = start < h * 0.6 && end > h * 0.4 ? 1 : 0;
+    cursorDim += (inside - cursorDim) * (1 - Math.exp(-dt * 5));
 
-    if (workTop + workH - y < -50 || workTop - y > h + 50) return; // longe dos projetos
+    if (end < -50 || start > h + 50) return; // longe dos projetos
 
     cards.forEach((card, i) => {
       const s = size[i],
-        railTop = s.top - y,
-        top = Math.min(Math.max(railTop, navH), railTop + s.rail - s.card); // onde a seção está na tela
+        top = s.top - y; // onde a seção está na tela
       if (SAFARI) {
         const to = navH + 40 - top;
         for (const b of s.blocks) {
@@ -1233,13 +1202,13 @@
         }
         return;
       }
-      /* parada: degradê curto; ao seguir subindo, ele cresce */
+      /* degradê curto no topo da seção, maior no meio dela */
       const zone = 80 + (Math.min(240, h * 0.26) - 80) * clamp((navH - top) / 150),
         step = (v) => Math.round(v / 4) * 4,
         from = step(navH * 0.2 - top),
         to = step(navH + zone - top),
         mask =
-          to > 0 && top + s.card > 0 ? "linear-gradient(to bottom,transparent " + from + "px,#000 " + to + "px)" : "";
+          to > 0 && top + s.height > 0 ? "linear-gradient(to bottom,transparent " + from + "px,#000 " + to + "px)" : "";
       if (s.mask === mask) return;
       s.mask = mask;
       card.style.webkitMaskImage = card.style.maskImage = mask;
@@ -1302,31 +1271,11 @@
     place(grainMover, -160 - full, h + 360);
   }
 
-  /* começo (--hs), fim (--he) e distância (--hd) da parada de cada seção */
   const SCROLL_ANIMATION = !REDUCED && !!window.CSS && CSS.supports("animation-timeline: scroll()");
-  const holds = cards.map(() => [-9, -9]);
-  function placeHolds() {
-    if (!SCROLL_ANIMATION) return;
-    cards.forEach((card, i) => {
-      const start = Math.round(Math.max(0, rails[i].getBoundingClientRect().top + scrollY - navBottom())),
-        dist = Math.max(0, rails[i].offsetHeight - card.offsetHeight),
-        [oldStart, oldDist] = holds[i];
-      /* só grava se mudou: regravar no meio da rolagem reinicia a parada e faz o menu tremer */
-      if (Math.abs(oldStart - start) < 2 && oldDist === dist) return;
-      holds[i] = [start, dist];
-      card.style.setProperty("--hs", start + "px");
-      card.style.setProperty("--he", start + Math.max(dist, 1) + "px");
-      card.style.setProperty("--hd", dist + "px");
-    });
-  }
 
-  const placeAll = () => {
-    placeLayers();
-    placeHolds();
-  };
-  placeAll();
-  addEventListener("resize", placeAll);
-  addEventListener("load", placeAll);
+  placeLayers();
+  addEventListener("resize", placeLayers);
+  addEventListener("load", placeLayers);
   /* a página mudou de altura (fontes, fotos, "mostrar tudo") */
   if (window.ResizeObserver) {
     let queued = false;
@@ -1336,7 +1285,7 @@
       requestAnimationFrame(() => {
         queued = false;
         layout();
-        placeAll();
+        placeLayers();
       });
     }).observe(document.body);
   }

@@ -536,53 +536,18 @@ button {
   z-index: 0;
 }
 
-/* A PARADA DE CADA SEÇÃO NO TOPO
-   O site.js coloca cada seção (Marcas, Comerciais, Conteúdo Audiovisual, Cinema
-   e Sobre) dentro de um trilho .hw. A folga no fim do trilho (--hold) é o tempo
-   que a seção fica parada. Onde o navegador não tem animação por rolagem, a
-   parada usa position: sticky. */
-.hw::after {
-  content: "";
-  display: block;
-  height: var(--hold, 30vh);
+#work {
+  padding-bottom: 0;
 }
-.hw > .pj,
-.hw > .cine,
-.hw > #about {
-  position: sticky;
-  top: var(--nh, 84px);
-  z-index: 1;
-  margin: 0 calc(-1 * var(--gut));
-}
-@keyframes hold-section {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(0, var(--hd, 0px), 0);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .hw > .pj,
-    .hw > .cine,
-    .hw > #about {
-      position: relative; /* sem sticky: ver o aviso na parte 4 */
-      top: auto;
-      will-change: transform;
-      animation: hold-section 1s linear both;
-      animation-timeline: scroll(root);
-      animation-range: var(--hs, 0px) var(--he, 1px);
-    }
-  }
-}
-
 /* seção de projeto: texto à esquerda (.pj-t) e fotos e vídeos à direita (.pj-v) */
 .pj {
+  position: relative;
+  z-index: 1;
+  margin: 0 calc(-1 * var(--gut));
   display: grid;
   grid-template-columns: minmax(230px, 4fr) 8fr;
   gap: clamp(24px, 4vw, 72px);
-  padding: clamp(36px, 7svh, 80px) var(--gut);
+  padding: clamp(48px, 9svh, 104px) var(--gut);
 }
 .pj-t {
   align-self: start;
@@ -719,6 +684,74 @@ html.rv .pj.in .pj-v {
 }
 .t.arco {
   border-radius: 50% 50% 10px 10px / calc(var(--a) * 50%) calc(var(--a) * 50%) 10px 10px;
+}
+
+/* ENTRADA DE LADO, presa à rolagem: rolou, entra; voltou, sai.
+   .abre   a moldura abre de um lado e a imagem corre dentro dela
+   .cruza  as peças da fileira atravessam a tela, uma atrás da outra (--i)
+   Para acelerar ou atrasar, mude os "cover" abaixo: quanto maior, mais demora. */
+@keyframes abre {
+  from {
+    clip-path: inset(0 92% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes abre-direita {
+  from {
+    clip-path: inset(0 0 0 92%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes corre {
+  from {
+    translate: var(--de) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pj,
+    .cine {
+      overflow-x: clip;
+    }
+    html.rv .pj-v {
+      opacity: 1;
+      transform: none;
+    }
+    .abre {
+      view-timeline: --peca block;
+      animation: abre cubic-bezier(0.3, 0.55, 0.45, 1) 1ms both;
+      animation-timeline: --peca;
+      animation-range: entry 0% cover 40%;
+    }
+    .abre.da-direita {
+      animation-name: abre-direita;
+    }
+    .abre > :is(video, img) {
+      --de: -24%;
+      animation: corre cubic-bezier(0.3, 0.55, 0.45, 1) 1ms both;
+      animation-timeline: --peca;
+      animation-range: entry 0% cover 40%;
+    }
+    .abre.da-direita > :is(video, img) {
+      --de: 24%;
+    }
+    .cruza {
+      --de: -100vw;
+      animation: corre cubic-bezier(0.25, 0.6, 0.35, 1) 1ms both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i) * 14%) cover calc(32% + var(--i) * 3%);
+    }
+    .cruza.da-direita {
+      --de: 100vw;
+    }
+  }
 }
 
 /* grupos dentro de "Conteúdo Audiovisual e Cobertura de Eventos": título do grupo e nome do cliente */
@@ -1001,8 +1034,10 @@ html.rv .pj.in .pj-v {
 /* ==========================================================================
    10. SOBRE
    ========================================================================== */
-.hw > #about {
-  padding: clamp(28px, 5svh, 56px) var(--gut) calc(var(--gap) / 2);
+#about {
+  /* o espaço de cima deixa o título livre do menu quando se clica em "sobre" */
+  padding-top: calc(clamp(28px, 5svh, 56px) + 64px);
+  padding-bottom: var(--gap);
 }
 .about {
   display: grid;
