@@ -844,7 +844,8 @@
     setVar("--line", "rgba(" + f + ",.2)");
     setVar("--lk", ink.toFixed(3));
     setVar("--soul", "rgb(" + rgb(mix(AMBER, EMBER, ink)) + ")");
-    setVar("color-scheme", luminance(bg) > 0.5 ? "light" : "dark");
+    /* no Safari fica sempre "only light" (ver :root no CSS); nos outros, acompanha o fundo para a barra de rolagem combinar */
+    if (!SAFARI) setVar("color-scheme", luminance(bg) > 0.5 ? "only light" : "dark");
     if (!SAFARI || now - lastTheme > 300) {
       lastTheme = now;
       $("meta[name=theme-color]").content = color;
