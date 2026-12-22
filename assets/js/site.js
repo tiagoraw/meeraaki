@@ -338,18 +338,26 @@
       start();
     });
     frame.addEventListener("click", start);
-    video.addEventListener("ended", () => {
-      stop();
-      video.load(); // volta para a capa
-    });
+    /* a capa é o fundo do quadro; o vídeo só aparece enquanto toca (ver .frame no CSS) */
+    frame.style.backgroundImage = 'url("' + video.poster + '")';
+    video.addEventListener("ended", stop);
+    /* saiu da tela cheia com o vídeo pausado: volta para a capa e, ao clicar, continua de onde parou */
+    const leave = () => setTimeout(() => !document.fullscreenElement && video.paused && stop(), 350);
+    video.addEventListener("webkitendfullscreen", leave);
+    document.addEventListener("fullscreenchange", leave);
 
     /* o quadro cresce ao entrar na tela (--r de 0 a 1, usado no CSS) */
     if (REDUCED) return;
-    let queued = false;
+    const section = $("#reel");
+    let queued = false,
+      lastR = "";
     const grow = () => {
       queued = false;
       const top = frame.getBoundingClientRect().top;
-      setVar("--r", smooth(clamp((innerHeight - top) / (innerHeight * 0.6))).toFixed(3));
+      const r = smooth(clamp((innerHeight - top) / (innerHeight * 0.6))).toFixed(3);
+      if (r === lastR) return;
+      lastR = r;
+      section.style.setProperty("--r", r); // só na seção: na página toda, pesaria na rolagem
     };
     addEventListener(
       "scroll",
@@ -402,6 +410,19 @@
       { threshold: 0.25 },
     );
     $$(".pj video").forEach((v) => io.observe(v));
+
+    /* a capa também vai no fundo da moldura, uma tela e meia antes de aparecer:
+       sem isso, o Safari mostra um bloco vazio até o vídeo começar */
+    const covers = new IntersectionObserver(
+      (es) =>
+        es.forEach(({ target: v, isIntersecting }) => {
+          if (!isIntersecting) return;
+          v.parentNode.style.backgroundImage = 'url("' + v.poster + '")';
+          covers.unobserve(v);
+        }),
+      { rootMargin: "150% 0px" },
+    );
+    $$(".pj video").forEach((v) => covers.observe(v));
   }
 
   /* ==========================================================================
@@ -543,14 +564,28 @@
     navSun = $(".nsun"),
     nctx = navSun.getContext("2d"),
     HORIZON = 358 / 517; // altura do horizonte dentro do logo
-  let logo = null; // medidas do logo do menu: r (raio do sol), base, w, h
+  /* medidas do logo do menu: r (raio do sol), base, w, h; cx e line dizem onde o sol
+     pousa, e word onde o nome pousa. Ficam guardadas: perguntar ao navegador a cada
+     quadro travava o voo no iPhone. */
+  let logo = null;
 
   function measureLogo() {
     const r = brand.getBoundingClientRect();
     if (!r.width) return;
     const above = 12, // folga acima do sol, para a poeira
       sunH = r.height * HORIZON;
-    logo = { r: r.width / 2, base: above + sunH, w: r.width * 2.3, h: sunH + above };
+    const wr = navWord.getBoundingClientRect(),
+      bar = brand.closest(".nav"),
+      dy = bar.offsetTop - bar.getBoundingClientRect().top; // posição na tela, sem depender da rolagem
+    logo = {
+      r: r.width / 2,
+      base: above + sunH,
+      w: r.width * 2.3,
+      h: sunH + above,
+      cx: r.left + r.width / 2,
+      line: r.top + dy + sunH,
+      word: { l: wr.left, t: wr.top + dy, w: wr.width },
+    };
     navSun.style.width = logo.w + "px";
     navSun.style.height = logo.h + "px";
     navSun.width = Math.round(logo.w * dpr);
@@ -596,7 +631,9 @@
   let word = null, // onde o nome começa: l, t, w
     wordKey = "",
     wordIn = 0, // entrada do nome, de 0 a 1
-    fly = 0; // 0 = na abertura, 1 = pousado no menu
+    fly = 0, // 0 = na abertura, 1 = pousado no menu
+    flyY = scrollY, // rolagem suavizada, usada só no voo
+    navAlpha = -1; // transparência do logo do menu
 
   function measureWord() {
     const r = wordBox.getBoundingClientRect();
@@ -604,13 +641,13 @@
   }
 
   function drawWord(alpha, color) {
-    if (!word || !wordImg.complete || !wordImg.naturalWidth) return;
-    const to = navWord.getBoundingClientRect(),
+    if (!word || !logo || !wordImg.complete || !wordImg.naturalWidth) return;
+    const to = logo.word,
       h0 = (word.w * wordImg.naturalHeight) / wordImg.naturalWidth,
-      w = lerp(word.w, to.width, fly),
+      w = lerp(word.w, to.w, fly),
       h = (w * h0) / word.w,
-      x = lerp(word.l, to.left, fly),
-      y = lerp(word.t - scrollY, to.top, fly);
+      x = lerp(word.l, to.l, fly),
+      y = lerp(word.t - flyY, to.t, fly);
     /* cópia do nome já colorida, refeita só quando a cor ou o tamanho mudam */
     const cw = Math.max(1, Math.round(word.w * dpr)),
       ch = Math.max(1, Math.round(h0 * dpr)),
@@ -639,12 +676,19 @@
 
   /* avança o voo conforme a rolagem e devolve a força do sol e do nome grandes.
      Nos últimos 10% do caminho, o logo do menu assume o lugar deles. */
-  function stepFly() {
-    const m = REDUCED ? (scrollY > H * 0.38 ? 1 : 0) : clamp(scrollY / (H * 0.38));
-    fly = m < 0.5 ? 4 * m * m * m : 1 - Math.pow(-2 * m + 2, 3) / 2;
+  function stepFly(dt) {
+    /* segue a rolagem com uma folga de até 36 px: um toque rápido não faz o logo pular */
+    const y = Math.max(0, scrollY);
+    flyY = REDUCED ? y : clamp(lerp(flyY, y, 1 - Math.exp(-dt * 16)), y - 36, y + 36);
+    if (Math.abs(flyY - y) < 0.3) flyY = y;
+    const m = REDUCED ? (y > H * 0.38 ? 1 : 0) : clamp(flyY / (H * 0.38));
+    fly = smooth(m);
     const dim = 1 - 0.45 * fly, // chega ao menu com 55% de opacidade
       nav = clamp((m - 0.9) / 0.1) * dim;
-    navSun.style.opacity = navWord.style.opacity = nav.toFixed(3);
+    if (nav !== navAlpha) {
+      navAlpha = nav;
+      navSun.style.opacity = navWord.style.opacity = nav.toFixed(3);
+    }
     return nav < 1 ? Math.min(1, (dim - nav) / (1 - nav)) : 0;
   }
 
@@ -828,7 +872,7 @@
   /* entrada dos textos da abertura; --d no index.html é o atraso de cada um */
   function stepEntrance(time) {
     if (entranceDone) return;
-    entranceDone = time > 4000;
+    entranceDone = time > 2400;
     const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
     wordIn = easeOut((time - 650) / 900);
     $$(".hero .rv").forEach((e) => {
@@ -883,7 +927,7 @@
     if (LIGHT && scrollY > H * 0.5 && dawn >= 1) {
       if (!skyCleared) {
         ctx.clearRect(0, 0, W, H);
-        stepFly();
+        stepFly(1);
         skyCleared = true;
       }
       drawLogo(dt, logoRise, rgb(ink));
@@ -893,18 +937,16 @@
     ctx.clearRect(0, 0, W, H);
 
     /* onde o sol está: entre a abertura e o logo do menu */
-    const strength = stepFly();
+    const strength = stepFly(dt);
     let r = sunR,
       cx = W / 2,
-      line = horizonY - scrollY, // horizonte: o sol só aparece acima dele
+      line = horizonY - flyY, // horizonte: o sol só aparece acima dele
       base = line + (1 - rise) * sunR * 1.03;
     if (logo) {
-      const b = brand.getBoundingClientRect(),
-        navLine = b.top + b.height * HORIZON;
       r = lerp(r, logo.r, fly);
-      cx = lerp(cx, b.left + b.width / 2, fly);
-      line = lerp(line, navLine, fly);
-      base = lerp(base, navLine, fly);
+      cx = lerp(cx, logo.cx, fly);
+      line = lerp(line, logo.line, fly);
+      base = lerp(base, logo.line, fly);
     }
     const tint = rgb(mix(mix(cur.tint, ORANGE, cur.warm * 0.6), POLLEN, cur.cool * 0.9));
 
@@ -934,10 +976,7 @@
 
     /* halo em volta do sol */
     const halo =
-      0.6 *
-      (0.22 * rise * (1 - 0.6 * cur.day) + 0.55 * rise * (1 - dawn)) *
-      Math.max(0.3, cur.alpha) *
-      strength;
+      0.6 * (0.22 * rise * (1 - 0.6 * cur.day) + 0.55 * rise * (1 - dawn)) * Math.max(0.3, cur.alpha) * strength;
     glow(cx, line, Math.min(r * 2, Math.max(line - 88, r * 1.2)), [
       [0, tint, halo],
       [0.35, tint, halo * 0.55],
@@ -979,7 +1018,7 @@
     }
     ctx.restore();
 
-    drawLogo(dt, logoRise, rgb(mix(ORANGE, ink, dawnS)));
+    if (navAlpha > 0) drawLogo(dt, logoRise, rgb(mix(ORANGE, ink, dawnS))); // invisível durante o voo
     stepEntrance(time);
     drawWord(strength, rgb(ink));
 
@@ -1109,7 +1148,8 @@
 
   /* medidas guardadas: a cada quadro só se fazem contas com a rolagem */
   const BLOCKS =
-    ":scope .pj-t,:scope .pj-v>*,:scope .more>*,:scope .cn-h,:scope .cine-in>*,:scope .sec-head,:scope .about-t,:scope .about-s,:scope .flow-k,:scope .flow-l>li";
+    ":scope .pj-t>*,:scope .pj-v>*,:scope .more>*,:scope .cn-h>*,:scope .cine-in>*,:scope .sec-head,:scope .about-t,:scope .about-s,:scope .flow-k,:scope .flow-l>li";
+  const ownOpacity = new WeakMap(); // transparência que cada texto já tem no CSS
   const size = cards.map(() => ({ top: 0, rail: 0, card: 0, blocks: [], mask: "" }));
   let workTop = 0,
     workH = 0,
@@ -1133,10 +1173,17 @@
       if (!SAFARI) return;
       const cardTop = card.getBoundingClientRect().top;
       s.blocks = $$(BLOCKS, card)
-        .filter((e) => e.offsetHeight > 0)
+        .filter((e) => e.getBoundingClientRect().height > 0)
         .map((e) => {
           const r = e.getBoundingClientRect();
-          return { e, y: r.bottom - cardTop - Math.min(r.height * 0.4, 140), alpha: -1 };
+          if (!ownOpacity.has(e)) ownOpacity.set(e, +getComputedStyle(e).opacity);
+          return {
+            e,
+            y: r.bottom - cardTop - Math.min(r.height * 0.4, 140),
+            start: r.height < 120 ? 0.5 : 0.1, // textos somem antes de encostar no logo
+            own: ownOpacity.get(e),
+            alpha: -1,
+          };
         });
     });
     workTop = workSec.getBoundingClientRect().top + scrollY;
@@ -1175,13 +1222,13 @@
         railTop = s.top - y,
         top = Math.min(Math.max(railTop, navH), railTop + s.rail - s.card); // onde a seção está na tela
       if (SAFARI) {
-        const from = navH * 0.1 - top,
-          to = navH + 40 - top;
+        const to = navH + 40 - top;
         for (const b of s.blocks) {
-          const a = Math.round(clamp((b.y - from) / (to - from)) * 50) / 50;
+          const from = navH * b.start - top,
+            a = Math.round(clamp((b.y - from) / (to - from)) * 50) / 50;
           if (b.alpha === a) continue;
           b.alpha = a;
-          b.e.style.opacity = a < 1 ? a : "";
+          b.e.style.opacity = a < 1 ? a * b.own : "";
           b.e.style.transition = a < 1 ? "none" : "";
         }
         return;
@@ -1192,9 +1239,7 @@
         from = step(navH * 0.2 - top),
         to = step(navH + zone - top),
         mask =
-          to > 0 && top + s.card > 0
-            ? "linear-gradient(to bottom,transparent " + from + "px,#000 " + to + "px)"
-            : "";
+          to > 0 && top + s.card > 0 ? "linear-gradient(to bottom,transparent " + from + "px,#000 " + to + "px)" : "";
       if (s.mask === mask) return;
       s.mask = mask;
       card.style.webkitMaskImage = card.style.maskImage = mask;

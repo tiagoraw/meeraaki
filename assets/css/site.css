@@ -23,20 +23,6 @@
   font-weight: 100;
   font-display: swap;
   src: url(../fonts/mpr-latin-100.woff2) format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
-    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "M PLUS Rounded 1c";
-  font-style: normal;
-  font-weight: 100;
-  font-display: swap;
-  src: url(../fonts/mpr-latinx-100.woff2) format("woff2");
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
@@ -45,20 +31,6 @@
   font-weight: 300;
   font-display: swap;
   src: url(../fonts/mpr-latin-300.woff2) format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
-    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "M PLUS Rounded 1c";
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url(../fonts/mpr-latinx-300.woff2) format("woff2");
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
@@ -67,20 +39,6 @@
   font-weight: 400;
   font-display: swap;
   src: url(../fonts/mpr-latin-400.woff2) format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
-    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "M PLUS Rounded 1c";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(../fonts/mpr-latinx-400.woff2) format("woff2");
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 /* ==========================================================================
@@ -490,8 +448,7 @@ button {
 .frame {
   position: relative;
   aspect-ratio: 16/9;
-  background: #12343b;
-  border: 1px solid var(--line);
+  background: #12343b center / cover no-repeat; /* o site.js põe a capa aqui */
   overflow: hidden;
   color: #ece6da;
   cursor: pointer;
@@ -501,12 +458,15 @@ button {
 }
 .frame video {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -2px; /* um pouco maior que o quadro: não sobra fio escuro em volta */
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
   object-fit: cover;
   display: block;
-  background: #12343b;
+  outline: 0;
+}
+.frame:not(.started) video {
+  opacity: 0;
 }
 /* botão "assistir" */
 .cta {
@@ -637,7 +597,7 @@ button {
   display: block;
   width: 34px;
   height: 34px;
-  color: var(--amber);
+  color: #12343b; /* igarapé: a mesma cor nas quatro seções */
   margin-bottom: clamp(10px, 2svh, 22px);
   stroke-width: 1.3;
 }
@@ -686,17 +646,17 @@ html.rv .pj.in .pj-v {
    .t       uma foto ou vídeo da linha; --a é a proporção (largura ÷ altura) */
 .media {
   display: grid;
-  gap: clamp(6px, 0.8vw, 12px);
+  gap: clamp(8px, 1vw, 14px);
 }
 .wf {
   position: relative;
   aspect-ratio: 16/9;
   overflow: hidden;
-  background: #0b0a09;
+  background: var(--line) center / cover no-repeat; /* enquanto carrega */
 }
 .jr {
   display: flex;
-  gap: clamp(6px, 0.8vw, 12px);
+  gap: clamp(8px, 1vw, 14px);
 }
 .t {
   margin: 0;
@@ -705,17 +665,24 @@ html.rv .pj.in .pj-v {
   flex: var(--a) 1 0;
   aspect-ratio: var(--a);
   min-width: 0;
-  background: #0b0a09;
+  background: var(--line) center / cover no-repeat; /* enquanto carrega; nos vídeos o site.js põe a capa aqui */
 }
+/* 0,6% maior que a moldura: esconde os pixels escuros que alguns vídeos têm na borda */
 .wf video,
 .t video,
 .t img {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -0.6%;
+  width: 101.2%;
+  height: 101.2%;
   object-fit: cover;
   display: block;
+}
+/* LW 2: a última cena tem uma faixa escura à direita, então enquadra mais fechado */
+.t video[poster*="ev-lw2"] {
+  inset: -4% auto auto -0.6%;
+  width: 108%;
+  height: 108%;
 }
 .t img,
 .t video {
@@ -732,6 +699,26 @@ html.rv .pj.in .pj-v {
   .jr > .t {
     flex: var(--a) 1 calc(var(--a) * 105px);
   }
+}
+
+/* molduras: cantos suaves em tudo, um canto grande nos vídeos (quarto do sol da marca)
+   e janela em arco nas fotos verticais. Para abrir ou fechar o canto, mude --canto. */
+.frame,
+.wf,
+.t {
+  --canto: clamp(56px, 9vw, 146px);
+  border-radius: clamp(8px, 0.8vw, 12px);
+}
+.frame,
+.wf:not(.deck),
+.t.canto {
+  border-top-right-radius: var(--canto);
+}
+.jr > .t.canto[style*="0.5625"] {
+  --canto: clamp(40px, 5.5vw, 88px); /* vídeo vertical: menor, na mesma proporção */
+}
+.t.arco {
+  border-radius: 50% 50% 10px 10px / calc(var(--a) * 50%) calc(var(--a) * 50%) 10px 10px;
 }
 
 /* grupos dentro de "Conteúdo Audiovisual e Cobertura de Eventos": título do grupo e nome do cliente */

@@ -130,7 +130,7 @@
     <!-- fonte do brand kit, servida pelo próprio site -->
     <link rel="preload" href="assets/fonts/mpr-latin-300.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/mpr-latin-100.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/css/site.css?v=06a39099" />
+    <link rel="stylesheet" href="assets/css/site.css?v=ce5438a1" />
 
     <!-- a página já nasce com a cor da noite, antes de o site.js carregar -->
     <script>
@@ -214,7 +214,8 @@
       </section>
       <!-- PROJETOS
            Para acrescentar uma foto, copie um <figure class="t"> dentro de uma linha <div class="jr">.
-           --a é a proporção da imagem (largura dividida pela altura): 1.7778 = 16:9, 0.5625 = 9:16, 0.667 = 2:3 -->
+           --a é a proporção da imagem (largura dividida pela altura): 1.7778 = 16:9, 0.5625 = 9:16, 0.667 = 2:3.
+           Formato da moldura: "t" cantos suaves, "t arco" janela em arco (fotos verticais), "t canto" um canto grande (vídeos) -->
       <section class="sec" id="work">
         <div class="sec-head">
           <h2 data-i18n="work_t">projetos</h2>
@@ -352,38 +353,38 @@
                 <span class="grp-t mono" data-i18n="g1t">100 anos</span>
               </div>
               <div class="jr">
-                <figure class="t" style="--a: 1.7778">
+                <figure class="t canto" style="--a: 1.7778">
                   <video muted loop playsinline preload="none" poster="assets/img/eventos/ev-okubo-p.jpg">
                     <source src="assets/video/eventos/ev-okubo.mp4" type="video/mp4" />
                   </video>
                 </figure>
               </div>
               <div class="jr">
-                <figure class="t" style="--a: 0.667">
+                <figure class="t arco" style="--a: 0.667">
                   <img src="assets/img/eventos/ev-o4.jpg" alt="Júlio Okubo 100 anos" loading="lazy" decoding="async" />
                 </figure>
                 <figure class="t" style="--a: 1.4993">
                   <img src="assets/img/eventos/ev-o10.jpg" alt="Júlio Okubo 100 anos" loading="lazy" decoding="async" />
                 </figure>
-                <figure class="t" style="--a: 0.667">
+                <figure class="t arco" style="--a: 0.667">
                   <img src="assets/img/eventos/ev-o14.jpg" alt="Júlio Okubo 100 anos" loading="lazy" decoding="async" />
                 </figure>
               </div>
               <div class="grp"><h4 class="grp-n" data-i18n="g2">LW São Paulo</h4></div>
               <div class="jr">
-                <figure class="t" style="--a: 0.5625">
+                <figure class="t canto" style="--a: 0.5625">
                   <video muted loop playsinline preload="none" poster="assets/img/eventos/ev-lw1-p.jpg">
                     <source src="assets/video/eventos/ev-lw1.mp4" type='video/mp4; codecs="hvc1.2.4.L120.B0"' />
                     <source src="assets/video/eventos/ev-lw1-sdr.mp4" type='video/mp4; codecs="avc1.640028"' />
                   </video>
                 </figure>
-                <figure class="t" style="--a: 0.5625">
+                <figure class="t canto" style="--a: 0.5625">
                   <video muted loop playsinline preload="none" poster="assets/img/eventos/ev-lw2-p.jpg">
                     <source src="assets/video/eventos/ev-lw2.mp4" type='video/mp4; codecs="hvc1.2.4.L120.B0"' />
                     <source src="assets/video/eventos/ev-lw2-sdr.mp4" type='video/mp4; codecs="avc1.640028"' />
                   </video>
                 </figure>
-                <figure class="t" style="--a: 0.5625">
+                <figure class="t canto" style="--a: 0.5625">
                   <video muted loop playsinline preload="none" poster="assets/img/eventos/ev-lw3-p.jpg">
                     <source src="assets/video/eventos/ev-lw3.mp4" type='video/mp4; codecs="hvc1.2.4.L120.B0"' />
                     <source src="assets/video/eventos/ev-lw3-sdr.mp4" type='video/mp4; codecs="avc1.640028"' />
@@ -395,17 +396,17 @@
               </div>
               <div class="cl mono">Jack Daniel's · Casa Osten · The Door</div>
               <div class="jr">
-                <figure class="t" style="--a: 0.5625">
+                <figure class="t canto" style="--a: 0.5625">
                   <video muted loop playsinline preload="none" poster="assets/img/eventos/ev-cocktail-p.jpg">
                     <source src="assets/video/eventos/ev-cocktail.mp4" type="video/mp4" />
                   </video>
                 </figure>
-                <figure class="t" style="--a: 0.5625">
+                <figure class="t canto" style="--a: 0.5625">
                   <video muted loop playsinline preload="none" poster="assets/img/eventos/ev-qap-p.jpg">
                     <source src="assets/video/eventos/ev-qap.mp4" type="video/mp4" />
                   </video>
                 </figure>
-                <figure class="t" style="--a: 0.5625">
+                <figure class="t canto" style="--a: 0.5625">
                   <video muted loop playsinline preload="none" poster="assets/img/eventos/ev-jd2-p.jpg">
                     <source src="assets/video/eventos/ev-jd3.mp4" type="video/mp4" />
                   </video>
@@ -416,7 +417,7 @@
               </div>
               <div class="cl mono">Casa Trikona</div>
               <div class="jr">
-                <figure class="t" style="--a: 1.7778">
+                <figure class="t canto" style="--a: 1.7778">
                   <video muted loop playsinline preload="none" poster="assets/img/eventos/ev-trikona-p4.jpg">
                     <source src="assets/video/eventos/ev-trikona-4.mp4" type="video/mp4" />
                   </video>
@@ -424,7 +425,7 @@
               </div>
               <div class="cl mono" data-i18n="c_fr">Freedom · imagens de drone</div>
               <div class="jr">
-                <figure class="t" style="--a: 1.7778">
+                <figure class="t canto" style="--a: 1.7778">
                   <video muted loop playsinline preload="none" poster="assets/img/eventos/ev-freedom-p2.jpg">
                     <source src="assets/video/eventos/ev-freedom-2.mp4" type="video/mp4" />
                   </video>
@@ -447,13 +448,13 @@
                   </figure>
                 </div>
                 <div class="jr">
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img src="assets/img/eventos/ev-os-cr12.jpg" alt="Casa Osten" loading="lazy" decoding="async" />
                   </figure>
                   <figure class="t" style="--a: 1.4994">
                     <img src="assets/img/eventos/ev-os-eg8.jpg" alt="Casa Osten" loading="lazy" decoding="async" />
                   </figure>
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img src="assets/img/eventos/ev-os-hj1.jpg" alt="Casa Osten" loading="lazy" decoding="async" />
                   </figure>
                 </div>
@@ -461,7 +462,7 @@
                   <figure class="t" style="--a: 1.4994">
                     <img src="assets/img/eventos/ev-os-km5.jpg" alt="Casa Osten" loading="lazy" decoding="async" />
                   </figure>
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img src="assets/img/eventos/ev-os-km6.jpg" alt="Casa Osten" loading="lazy" decoding="async" />
                   </figure>
                   <figure class="t" style="--a: 1.4994">
@@ -479,7 +480,7 @@
                       decoding="async"
                     />
                   </figure>
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img
                       src="assets/img/eventos/ev-sp7617.jpg"
                       alt="São Paulo Fashion Week"
@@ -489,7 +490,7 @@
                   </figure>
                 </div>
                 <div class="jr">
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img
                       src="assets/img/eventos/ev-sp7628.jpg"
                       alt="São Paulo Fashion Week"
@@ -497,7 +498,7 @@
                       decoding="async"
                     />
                   </figure>
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img
                       src="assets/img/eventos/ev-sp7709.jpg"
                       alt="São Paulo Fashion Week"
@@ -512,7 +513,7 @@
                   <figure class="t" style="--a: 1.4994">
                     <img src="assets/img/eventos/ev-ca60.jpg" alt="C&amp;A" loading="lazy" decoding="async" />
                   </figure>
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img src="assets/img/eventos/ev-ca9.jpg" alt="C&amp;A" loading="lazy" decoding="async" />
                   </figure>
                 </div>
@@ -520,12 +521,12 @@
                   <figure class="t" style="--a: 1.4994">
                     <img src="assets/img/eventos/ev-ca32.jpg" alt="C&amp;A" loading="lazy" decoding="async" />
                   </figure>
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img src="assets/img/eventos/ev-ca35.jpg" alt="C&amp;A" loading="lazy" decoding="async" />
                   </figure>
                 </div>
                 <div class="jr">
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img src="assets/img/eventos/ev-ca47.jpg" alt="C&amp;A" loading="lazy" decoding="async" />
                   </figure>
                   <figure class="t" style="--a: 1.4994">
@@ -533,7 +534,7 @@
                   </figure>
                 </div>
                 <div class="jr">
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img src="assets/img/eventos/ev-ca61.jpg" alt="C&amp;A" loading="lazy" decoding="async" />
                   </figure>
                   <figure class="t" style="--a: 1.4994">
@@ -571,7 +572,7 @@
                   </figure>
                 </div>
                 <div class="jr">
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img src="assets/img/eventos/ev-ab-07.jpg" alt="AMBEV" loading="lazy" decoding="async" />
                   </figure>
                   <figure class="t" style="--a: 1.4994">
@@ -579,13 +580,13 @@
                   </figure>
                 </div>
                 <div class="jr">
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img src="assets/img/eventos/ev-ab-03.jpg" alt="AMBEV" loading="lazy" decoding="async" />
                   </figure>
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img src="assets/img/eventos/ev-ab-30.jpg" alt="AMBEV" loading="lazy" decoding="async" />
                   </figure>
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img src="assets/img/eventos/ev-ab-40.jpg" alt="AMBEV" loading="lazy" decoding="async" />
                   </figure>
                 </div>
@@ -596,7 +597,7 @@
                 </div>
                 <div class="cl mono">Iconic</div>
                 <div class="jr">
-                  <figure class="t" style="--a: 1.7778">
+                  <figure class="t canto" style="--a: 1.7778">
                     <video muted loop playsinline preload="none" poster="assets/img/eventos/ev-iconic3-p.jpg">
                       <source src="assets/video/eventos/ev-iconic3.mp4" type="video/mp4" />
                     </video>
@@ -615,7 +616,7 @@
                   <figure class="t" style="--a: 1.4994">
                     <img src="assets/img/eventos/ev-ar3.jpg" alt="Architects Brazil" loading="lazy" decoding="async" />
                   </figure>
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img src="assets/img/eventos/ev-ar4.jpg" alt="Architects Brazil" loading="lazy" decoding="async" />
                   </figure>
                 </div>
@@ -626,7 +627,7 @@
                 </div>
                 <div class="cl mono">British School of Etiquette</div>
                 <div class="jr">
-                  <figure class="t" style="--a: 1.7778">
+                  <figure class="t canto" style="--a: 1.7778">
                     <video muted loop playsinline preload="none" poster="assets/img/eventos/ev-bse2-p.jpg">
                       <source src="assets/video/eventos/ev-bse2.mp4" type="video/mp4" />
                     </video>
@@ -680,7 +681,7 @@
                       decoding="async"
                     />
                   </figure>
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img
                       src="assets/img/eventos/ev-gm50.jpg"
                       alt="Google Marketing Live"
@@ -733,7 +734,7 @@
                   <figure class="t" style="--a: 1.4994">
                     <img src="assets/img/eventos/ev-hsbc-16.jpg" alt="HSBC 10 anos" loading="lazy" decoding="async" />
                   </figure>
-                  <figure class="t" style="--a: 0.6671">
+                  <figure class="t arco" style="--a: 0.6671">
                     <img src="assets/img/eventos/ev-hsbc-24.jpg" alt="HSBC 10 anos" loading="lazy" decoding="async" />
                   </figure>
                   <figure class="t" style="--a: 1.4994">
@@ -993,6 +994,6 @@
         </footer>
       </section>
     </main>
-    <script src="assets/js/site.js?v=2bccbdb9" defer></script>
+    <script src="assets/js/site.js?v=ac77bf70" defer></script>
   </body>
 </html>
