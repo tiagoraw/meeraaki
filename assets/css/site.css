@@ -1203,6 +1203,12 @@ html.rv .pj.in .pj-v {
   text-wrap: balance;
   text-align: center;
 }
+/* mesma regra da abertura: em iPhone estreito, a frase cabe em duas linhas */
+@media (max-width: 427px) {
+  .contact h2 {
+    font-size: min(30px, calc((100vw - 2 * var(--gut)) / 13));
+  }
+}
 .rows {
   display: grid;
   border-top: 1px solid var(--line);
