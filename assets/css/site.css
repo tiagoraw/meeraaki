@@ -357,6 +357,57 @@ body {
   left: 0;
   width: 100%;
 }
+/* granulado em degradê, preso à página: nasce em cima do sol, cobre o site inteiro e some do e-mail até o fim.
+   Topo e final ficam lisos, na mesma cor que o Safari pinta atrás do relógio e da barra de endereço. */
+.fx-gt,
+.fx-gb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+.fx-gt > .grain,
+.fx-gb > .grain {
+  position: absolute !important;
+}
+.fx-gt {
+  -webkit-mask-image: linear-gradient(
+    to top,
+    #000,
+    rgba(0, 0, 0, 0.74) 25%,
+    rgba(0, 0, 0, 0.4) 50%,
+    rgba(0, 0, 0, 0.13) 75%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to top,
+    #000,
+    rgba(0, 0, 0, 0.74) 25%,
+    rgba(0, 0, 0, 0.4) 50%,
+    rgba(0, 0, 0, 0.13) 75%,
+    transparent
+  );
+}
+.fx-gb {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000,
+    rgba(0, 0, 0, 0.74) 25%,
+    rgba(0, 0, 0, 0.4) 50%,
+    rgba(0, 0, 0, 0.13) 75%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000,
+    rgba(0, 0, 0, 0.74) 25%,
+    rgba(0, 0, 0, 0.4) 50%,
+    rgba(0, 0, 0, 0.13) 75%,
+    transparent
+  );
+}
 /* Safari 26 / Chrome: o próprio navegador move céu, granulado e menu junto com a rolagem (sem tremer) */
 @keyframes fxscroll {
   from {

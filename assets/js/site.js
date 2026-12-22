@@ -496,14 +496,31 @@
       return c;
     });
   }
+  /* no celular a altura só muda se a largura mudar (girar a tela), não quando a barra do Safari encolhe */
+  window.__VH = (() => {
+    const T = matchMedia("(hover: none)").matches;
+    let w = 0,
+      h = 0;
+    return () => {
+      if (!T || innerWidth !== w || Math.abs(innerHeight - h) > 220) {
+        w = innerWidth;
+        h = innerHeight;
+      }
+      return h;
+    };
+  })();
   function resize(full = true) {
     const nw = document.documentElement.clientWidth || innerWidth,
-      nh = innerHeight;
+      nh = __VH();
     dpr = Math.min(devicePixelRatio || 1, SAF ? 1.5 : 2);
     W = nw;
     H = nh;
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
+    const cw = Math.round(W * dpr),
+      ch = Math.round(H * dpr);
+    if (cv.width !== cw || cv.height !== ch) {
+      cv.width = cw;
+      cv.height = ch;
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const mob = W < 760;
     cmp = W < 1100; /* compacto: lua grande e discreta, centralizada atrás do texto */
@@ -917,6 +934,7 @@
   addEventListener(
     "pointermove",
     (e) => {
+      if (e.pointerType === "touch" || matchMedia("(hover: none)").matches) return;
       ptr.tx = e.clientX / W;
       ptr.ty = e.clientY / H;
     },
@@ -1088,7 +1106,7 @@
           0,
           cx,
           gy,
-          Math.min(Math.max(W, H) * 0.75, Math.max(gy, 80) * 1.25),
+          Math.min(Math.max(W, H) * 0.75, Math.max(gy - 88, 60) / 0.7),
         ),
         ga = 0.34 * rise * (1 - ss(dp));
       gr.addColorStop(0, "rgba(246,190,122," + ga + ")");
@@ -1112,7 +1130,7 @@
     ctx.clip();
     /* halo do sol */
     const hy2 = V === 3 ? clipY : hy,
-      hg = ctx.createRadialGradient(cx, hy2, 0, cx, hy2, Math.min(Re * 2, Math.max(hy2, 80) * 1.15)),
+      hg = ctx.createRadialGradient(cx, hy2, 0, cx, hy2, Math.min(Re * 2, Math.max(hy2 - 88, Re * 1.2))),
       ha =
         (0.22 * rise * (1 - 0.6 * cur.tone) + (V === 3 ? 0.55 * rise * (1 - dp) : 0)) *
         Math.max(0.3, cur.alpha) *
@@ -1409,7 +1427,7 @@
   function layout() {
     works.style.setProperty(
       "--hold",
-      Math.round(Math.min(innerHeight * 0.5, 480)) + "px",
+      Math.round(Math.min(__VH() * 0.5, 480)) + "px",
     ); /* parada de meia tela */
     NH = navH();
     works.style.setProperty("--nh", Math.round(NH) + "px");
@@ -1467,19 +1485,54 @@
       return w;
     };
     wrap(sk, "fx-sky");
-    let gm = null;
+    let gm = null,
+      gw = null,
+      gT = null,
+      gB = null,
+      gk = "";
     if (gr) {
       gm = document.createElement("div");
       gm.className = "fx-mv";
       gr.parentNode.insertBefore(gm, gr);
       gm.appendChild(gr);
-      wrap(gm, "fx-grain");
+      gw = wrap(gm, "fx-grain");
+      for (const k of ["fx-gt", "fx-gb"]) {
+        const e = document.createElement("div");
+        e.className = k;
+        e.setAttribute("aria-hidden", "true");
+        e.appendChild(gr.cloneNode(false));
+        gw.after(e);
+        if (k === "fx-gt") gT = e;
+        else gB = e;
+      }
     }
     wrap(nv, "fx-nav");
     const fsz = () => {
-      const h = innerHeight + "px";
-      sk.style.height = h;
-      if (gm) gm.style.height = h;
+      const h = __VH();
+      sk.style.height = h + "px";
+      if (!gm) return;
+      const cs = document.documentElement.style,
+        hy = parseFloat(cs.getPropertyValue("--hy")) || h * 0.35,
+        rh = parseFloat(cs.getPropertyValue("--rh")) || h * 0.15,
+        row = document.querySelector("#contact .crow"),
+        P = document.body.offsetHeight;
+      const t0 = Math.round(Math.max(0, (hy - rh) * 0.5)),
+        t1 = Math.round(hy - rh * 0.5),
+        b0 = row ? Math.round(row.getBoundingClientRect().top + scrollY) : P - 400,
+        b1 = P - 40,
+        key = [h, t0, t1, b0, b1].join();
+      if (key === gk) return;
+      gk = key;
+      gT.style.top = t0 + "px";
+      gT.style.height = t1 - t0 + "px";
+      gB.style.top = b0 + "px";
+      gB.style.height = b1 - b0 + "px";
+      gw.style.top = t1 + "px";
+      gw.style.bottom = "auto";
+      gw.style.height = b0 - t1 + "px";
+      /* sobra de 160px em cima e 200px embaixo: a borda nunca aparece atrás das barras do Safari */
+      gm.style.top = -160 - t1 + "px";
+      gm.style.height = h + 360 + "px";
     };
     const fmv = () => {
       const t = "translate3d(0," + scrollY + "px,0)";
@@ -1487,38 +1540,6 @@
       if (gm) gm.style.transform = t;
       if (nv) nv.style.transform = t;
     };
-    /* no topo da página o Safari pinta a área do relógio com a cor de fundo da página: usa a cor real do topo do céu */
-    let topMode = false;
-    setInterval(() => {
-      const R = document.documentElement,
-        B = document.body;
-      if (scrollY < innerHeight * 0.5) {
-        try {
-          const m = (getComputedStyle(R).getPropertyValue("--bg").match(/\d+/g) || [18, 52, 59]).map(Number),
-            c = sk.getContext("2d"),
-            w = sk.width,
-            d = c.getImageData(0, 1, w, 1).data;
-          let r = 0,
-            g = 0,
-            b = 0,
-            n = 0;
-          for (let i = 0; i < d.length; i += 16) {
-            const a = d[i + 3] / 255;
-            r += d[i] * a + m[0] * (1 - a);
-            g += d[i + 1] * a + m[1] * (1 - a);
-            b += d[i + 2] * a + m[2] * (1 - a);
-            n++;
-          }
-          const col = "rgb(" + Math.round(r / n) + "," + Math.round(g / n) + "," + Math.round(b / n) + ")";
-          R.style.backgroundColor = B.style.backgroundColor = col;
-          topMode = true;
-        } catch (e) {}
-      } else if (topMode) {
-        topMode = false;
-        const v = getComputedStyle(R).getPropertyValue("--bg").trim();
-        if (v) R.style.backgroundColor = B.style.backgroundColor = v;
-      }
-    }, 200);
     const SDA = !!(window.CSS && CSS.supports("animation-timeline: scroll()"));
     const fmax = () =>
       document.documentElement.style.setProperty(
@@ -1549,6 +1570,7 @@
       fhold();
     });
     setInterval(() => {
+      fsz();
       fmax();
       fhold();
     }, 500);
