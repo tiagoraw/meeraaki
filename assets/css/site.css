@@ -866,7 +866,8 @@ html.rv .pj.in .pj-v {
    ========================================================================== */
 .cine {
   position: relative;
-  padding: calc(var(--gap) * 1.1) var(--gut) calc(var(--gap) * 1.2);
+  /* respiro curto: a seção de cima e a de baixo já trazem o próprio espaço */
+  padding: clamp(16px, 3svh, 32px) var(--gut) 0;
   color: #f6f5ee;
   isolation: isolate;
 }
@@ -1037,7 +1038,7 @@ html.rv .pj.in .pj-v {
 #about {
   /* o espaço de cima deixa o título livre do menu quando se clica em "sobre" */
   padding-top: calc(clamp(28px, 5svh, 56px) + 64px);
-  padding-bottom: var(--gap);
+  padding-bottom: calc(var(--gap) * 0.6);
 }
 .about {
   display: grid;

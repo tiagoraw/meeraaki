@@ -84,7 +84,7 @@
       f1: "Ideia",
       f1d: "A gente escuta a sua ideia e o que a marca quer alcançar.",
       f2: "Conversa",
-      f2d: "Reunião de briefing: público, prazo e valor combinados desde o início.",
+      f2d: "Reunião de briefing: público, prazo e decisões combinadas desde o início.",
       f3: "Criação",
       f3d: "Roteiro, referências e o plano de cada cena.",
       f4: "Captação",
@@ -125,7 +125,7 @@
       about_p:
         "A Meeraaki é uma produtora vertical: cinema, comerciais publicitários, conteúdo de marca e cobertura de eventos, tudo em um só lugar, para que a sua marca cresça e alcance cada objetivo que traçou.",
       about_s:
-        "Do briefing à entrega, a mesma equipe cuida da criação, da captação e da edição, com prazos e valores combinados desde o início. Você sabe o que vai receber, quando e por quanto, e cada imagem existe para trabalhar a favor do seu negócio.",
+        "Do briefing à entrega, a mesma equipe cuida da criação, da captação e da edição, com prazos e decisões combinados desde o início. Você sabe o que vai receber e quando, e cada imagem existe para trabalhar a favor do seu negócio.",
 
       contact_h: 'Com uma ideia e a luz certa,<br><span class="soul">o seu projeto ganhará vida.</span>',
       c_mail: "e-mail",
@@ -149,7 +149,7 @@
       f1: "Idea",
       f1d: "We listen to your idea and what your brand wants to achieve.",
       f2: "Conversation",
-      f2d: "Briefing meeting: audience, timeline and budget agreed up front.",
+      f2d: "Briefing meeting: audience, timeline and decisions agreed up front.",
       f3: "Creation",
       f3d: "Script, references and a plan for every scene.",
       f4: "Filming",
@@ -190,7 +190,7 @@
       about_p:
         "Meeraaki is a vertical production company: film, advertising commercials, branded content and event coverage, all under one roof, so your brand can grow and reach every goal it has set.",
       about_s:
-        "From briefing to delivery, the same team handles creative, shooting and editing, with timelines and prices agreed up front. You know what you will get, when, and for how much, and every image is made to work for your business.",
+        "From briefing to delivery, the same team handles creative, shooting and editing, with timelines and decisions agreed up front. You know what you will get and when, and every image is made to work for your business.",
 
       contact_h: 'Your idea, our light.<br><span class="soul">Let’s bring it to life.</span>',
       c_mail: "email",
