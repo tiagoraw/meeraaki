@@ -565,7 +565,7 @@ button {
   display: block;
   width: 34px;
   height: 34px;
-  color: #12343b; /* igarapé: a mesma cor nas quatro seções */
+  color: #12343b; /* igarapé: a mesma cor nas seções claras */
   margin-bottom: clamp(10px, 2svh, 22px);
   stroke-width: 1.3;
 }
@@ -584,23 +584,6 @@ button {
   font-size: clamp(15px, 1.15vw, 18px);
   color: var(--fg);
   opacity: 0.86;
-}
-/* entrada suave quando a seção aparece */
-html.rv .pj-t,
-html.rv .pj-v {
-  opacity: 0;
-  transform: translateY(22px);
-  transition:
-    opacity 0.9s ease,
-    transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-html.rv .pj-v {
-  transition-delay: 0.12s;
-}
-html.rv .pj.in .pj-t,
-html.rv .pj.in .pj-v {
-  opacity: 1;
-  transform: none;
 }
 @media (max-width: 860px) {
   .pj {
@@ -722,10 +705,6 @@ html.rv .pj.in .pj-v {
     .pj,
     .cine {
       overflow-x: clip;
-    }
-    html.rv .pj-v {
-      opacity: 1;
-      transform: none;
     }
     .abre {
       view-timeline: --peca block;
@@ -885,6 +864,10 @@ html.rv .pj.in .pj-v {
   text-align: left;
   margin: 0 0 clamp(4px, 1svh, 12px);
   color: var(--fg);
+}
+/* em Cinema o título passa de escuro para claro durante a rolagem, e o ícone vai junto */
+.cn-h .pj-i {
+  color: inherit;
 }
 .cine-in {
   max-width: 1080px;

@@ -282,21 +282,6 @@
     p.addEventListener("pointerleave", () => (tintTarget = AMBER));
   });
 
-  /* os projetos entram com .in ao aparecer na tela (sem suporte, já ficam visíveis) */
-  if (CAN_OBSERVE && !REDUCED) {
-    root.classList.add("rv");
-    const io = new IntersectionObserver(
-      (es) =>
-        es.forEach((e) => {
-          if (!e.isIntersecting) return;
-          e.target.classList.add("in");
-          io.unobserve(e.target);
-        }),
-      { rootMargin: "0px 0px -8% 0px" },
-    );
-    $$(".pj").forEach((p) => io.observe(p));
-  }
-
   /* fotos e vídeos entram de lado, presos à rolagem (movimento no site.css, parte 8).
      Peça sozinha na fileira abre como cortina; várias juntas cruzam a tela. O lado
      alterna a cada fileira. */
